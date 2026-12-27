@@ -1,223 +1,220 @@
-// ========================
-// PAGE-LOAD NEON BAR
-// ========================
-(function () {
-  const bar = document.createElement('div');
-  bar.style.cssText =
-    'position:fixed;top:0;left:0;width:0;height:2px;z-index:99999;pointer-events:none;' +
-    'background:linear-gradient(90deg,#00FFB3,#A259FF,#00D4FF);' +
-    'box-shadow:0 0 10px #00FFB3,0 0 20px rgba(0,255,179,0.5);' +
-    'transition:width 0.65s cubic-bezier(0.4,0,0.2,1);';
-  document.body.appendChild(bar);
-  requestAnimationFrame(() => {
-    bar.style.width = '100%';
-    setTimeout(() => {
-      bar.style.transition = 'opacity 0.4s';
-      bar.style.opacity = '0';
-      setTimeout(() => bar.remove(), 400);
-    }, 750);
-  });
-})();
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// ========================
-// CUSTOM CURSOR
-// ========================
-const cursorDot  = document.getElementById('cursorDot');
-const cursorRing = document.getElementById('cursorRing');
-let mx = 0, my = 0, rx = 0, ry = 0;
+/* ---------- Hero: 25 spectral bands drawn as a moving ridge field ---------- */
+(() => {
+  const cv = $('#heroCanvas'), hero = $('#hero'), ctx = cv.getContext('2d');
+  const BANDS = 25;
+  let w, h, px = -9999, tx = -9999, heat = 0, target = 0, visible = true, raf = 0;
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const G = [0, 255, 179], C = [0, 212, 255], V = [178, 123, 255];
+  const colour = t => (t < .5 ? mix(V, C, t * 2) : mix(C, G, (t - .5) * 2)).join(',');
 
-document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  cursorDot.style.left = mx + 'px';
-  cursorDot.style.top  = my + 'px';
-});
-
-(function animRing() {
-  rx += (mx - rx) * 0.1;
-  ry += (my - ry) * 0.1;
-  cursorRing.style.left = Math.round(rx) + 'px';
-  cursorRing.style.top  = Math.round(ry) + 'px';
-  requestAnimationFrame(animRing);
-})();
-
-document.querySelectorAll('a,button,.project-card,.pillar-card,.contact-card,.about-card,.chip').forEach(el => {
-  el.addEventListener('mouseenter', () => document.body.classList.add('ch'));
-  el.addEventListener('mouseleave', () => document.body.classList.remove('ch'));
-});
-
-// ========================
-// HERO CANVAS PARTICLES
-// ========================
-const heroCanvas = document.getElementById('heroCanvas');
-if (heroCanvas) {
-  const ctx = heroCanvas.getContext('2d');
-  let pts = [];
-
-  function resizeCanvas() {
-    heroCanvas.width  = heroCanvas.offsetWidth;
-    heroCanvas.height = heroCanvas.offsetHeight;
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    w = hero.clientWidth; h = hero.clientHeight;
+    cv.width = w * d; cv.height = h * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
   }
-
-  const COLORS = ['0,255,179', '162,89,255', '0,212,255'];
-
-  class Pt {
-    constructor() { this.reset(); }
-    reset() {
-      this.x  = Math.random() * heroCanvas.width;
-      this.y  = Math.random() * heroCanvas.height;
-      this.vx = (Math.random() - 0.5) * 0.45;
-      this.vy = (Math.random() - 0.5) * 0.45;
-      this.r  = Math.random() * 1.6 + 0.4;
-      this.c  = COLORS[Math.floor(Math.random() * COLORS.length)];
-      this.a  = Math.random() * 0.5 + 0.15;
-    }
-    tick() {
-      this.x += this.vx; this.y += this.vy;
-      if (this.x < 0 || this.x > heroCanvas.width)  this.vx *= -1;
-      if (this.y < 0 || this.y > heroCanvas.height)  this.vy *= -1;
-    }
-    draw() {
+  function draw(ms) {
+    const t = ms * .00032;
+    ctx.clearRect(0, 0, w, h);
+    px += (tx - px) * .08; heat += (target - heat) * .05;
+    const top = h * .5, step = Math.max(8, w / 130), narrow = w < 768;
+    for (let b = 0; b < BANDS; b++) {
+      const k = b / (BANDS - 1);
+      const base = top + Math.pow(k, 1.35) * h * .56;
+      const amp = (narrow ? 26 : 38) + k * (narrow ? 50 : 95);
       ctx.beginPath();
-      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${this.c},${this.a})`;
+      for (let x = -step; x <= w + step; x += step) {
+        const u = x / w;
+        // height rises to the right, so the headline on the left stays clear
+        const env = narrow ? .55 : .12 + Math.pow(Math.max(0, u), 1.5) * 1.05;
+        const n = Math.sin(u * 7 + t * 2.1 + b * .33) * .5
+                + Math.sin(u * 15 - t * 2.9 + b * .71) * .28
+                + Math.sin(u * 31 + t * 3.7 + b * 1.9) * .12;
+        const near = Math.exp(-Math.pow((x - px) / 120, 2)) * heat;
+        const y = base - Math.log(1 + Math.exp((n + .4) * 7)) / 7 * amp * env - near * amp * .85;
+        x < 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${colour(k)},${.22 + k * .6})`;
+      ctx.lineWidth = .8 + k * 1.1;
+      ctx.stroke();
+      ctx.lineTo(w + step, h + 40); ctx.lineTo(-step, h + 40); ctx.closePath();
+      ctx.fillStyle = 'rgba(3,3,12,.72)';
       ctx.fill();
     }
   }
-
-  function init() {
-    pts = [];
-    for (let i = 0; i < 72; i++) pts.push(new Pt());
-  }
-
-  function lines() {
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
-        const d  = Math.sqrt(dx * dx + dy * dy);
-        if (d < 125) {
-          const a = (1 - d / 125) * 0.13;
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[j].x, pts[j].y);
-          ctx.strokeStyle = `rgba(0,255,179,${a})`;
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-      }
-    }
-  }
-
-  function anim() {
-    ctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
-    pts.forEach(p => { p.tick(); p.draw(); });
-    lines();
-    requestAnimationFrame(anim);
-  }
-
-  resizeCanvas(); init(); anim();
-  window.addEventListener('resize', () => { resizeCanvas(); init(); });
-}
-
-// ========================
-// NAVBAR SCROLL EFFECT
-// ========================
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 50);
-});
-
-// ========================
-// HAMBURGER MENU
-// ========================
-const hamburger  = document.getElementById('hamburger');
-const mobileMenu = document.getElementById('mobileMenu');
-hamburger.addEventListener('click', () => mobileMenu.classList.toggle('open'));
-function closeMobile() { mobileMenu.classList.remove('open'); }
-
-// ========================
-// ROTATING TEXT IN HERO
-// ========================
-const words = [
-  'Deep Learning', 'Computer Vision', 'LLM Pipelines',
-  'Data Engineering', 'Affective Computing', 'Web Development'
-];
-let wordIndex = 0;
-const rotatingText = document.getElementById('rotatingText');
-
-function rotateWord() {
-  rotatingText.style.opacity   = '0';
-  rotatingText.style.transform = 'translateY(-10px)';
-  setTimeout(() => {
-    wordIndex = (wordIndex + 1) % words.length;
-    rotatingText.textContent     = words[wordIndex];
-    rotatingText.style.opacity   = '1';
-    rotatingText.style.transform = 'translateY(0)';
-  }, 300);
-}
-
-if (rotatingText) {
-  rotatingText.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-  setInterval(rotateWord, 2600);
-}
-
-// ========================
-// SCROLL REVEAL
-// ========================
-const revealEls = document.querySelectorAll('.reveal');
-const revealObs = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const siblings = [...entry.target.parentElement.children];
-      const i = siblings.indexOf(entry.target);
-      entry.target.style.transitionDelay = `${i * 0.08}s`;
-      entry.target.classList.add('visible');
-      revealObs.unobserve(entry.target);
-    }
+  function loop(ms) { draw(ms); raf = visible ? requestAnimationFrame(loop) : 0; }
+  size();
+  addEventListener('resize', () => { size(); if (calm) draw(4000); });
+  if (calm) return draw(4000);
+  hero.addEventListener('pointermove', e => {
+    if (target === 0) px = e.clientX;
+    tx = e.clientX; target = 1;
   });
-}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-revealEls.forEach(el => revealObs.observe(el));
+  hero.addEventListener('pointerleave', () => { target = 0; });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !raf) raf = requestAnimationFrame(loop);
+  }).observe(hero);
+})();
 
-// ========================
-// PROJECT FILTER
-// ========================
-const filterBtns  = document.querySelectorAll('.filter-btn');
-const projectCards = document.querySelectorAll('.project-card');
+/* ---------- Rotating headline ---------- */
+(() => {
+  const el = $('#rotatingText');
+  const words = ['deep learning', 'computer vision', 'data engineering', 'large language models'];
+  if (calm) return;
+  let i = 0, n = words[0].length, back = true;
+  const tick = () => {
+    n += back ? -1 : 1;
+    el.textContent = words[i].slice(0, n);
+    let wait = back ? 35 : 75;
+    if (back && n === 0) { back = false; i = (i + 1) % words.length; wait = 250; }
+    else if (!back && n === words[i].length) { back = true; wait = 2200; }
+    setTimeout(tick, wait);
+  };
+  setTimeout(tick, 2600);
+})();
 
-filterBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    filterBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const filter = btn.getAttribute('data-filter');
-    projectCards.forEach(card => {
-      if (filter === 'all' || card.getAttribute('data-cat') === filter) {
-        card.classList.remove('hidden');
-        card.style.transitionDelay = '0s';
-        card.classList.remove('visible');
-        setTimeout(() => card.classList.add('visible'), 50);
-      } else {
-        card.classList.add('hidden');
-      }
+/* ---------- Scroll: progress bar, nav state ---------- */
+(() => {
+  const bar = $('#progress'), nav = $('#navbar');
+  const links = $$('.nav-links a'), secs = links.map(a => $(a.getAttribute('href')));
+  let queued = false;
+  const run = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    nav.classList.toggle('scrolled', scrollY > 40);
+    let cur = -1;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
+  run();
+})();
+
+/* ---------- Mobile menu ---------- */
+(() => {
+  const btn = $('#hamburger'), menu = $('#mobileMenu');
+  const set = open => { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+  btn.addEventListener('click', () => set(!menu.classList.contains('open')));
+  $$('a', menu).forEach(a => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+/* ---------- Reveal and counters ---------- */
+(() => {
+  const count = el => {
+    const end = +el.dataset.count, t0 = performance.now();
+    const step = t => {
+      const p = Math.min((t - t0) / 1500, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(items => items.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    e.target.classList.add('visible');
+    if (!calm) $$('[data-count]', e.target).forEach(count);
+  }), { threshold: .12 });
+  $$('.reveal').forEach(el => io.observe(el));
+})();
+
+/* ---------- Project filter ---------- */
+(() => {
+  const btns = $$('.filter-btn'), cards = $$('.project-card');
+  btns.forEach(btn => btn.addEventListener('click', () => {
+    btns.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    const f = btn.dataset.filter;
+    let shown = 0;
+    cards.forEach(c => {
+      const show = f === 'all' || c.dataset.cat.split(' ').includes(f);
+      c.classList.toggle('hidden', !show);
+      if (!show) return;
+      c.classList.add('visible');
+      if (!calm) c.animate([{ opacity: 0, translate: '0 24px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 450, delay: shown++ * 45, fill: 'backwards', easing: 'cubic-bezier(.2,.7,.2,1)' });
     });
-  });
-});
+  }));
+})();
 
-// ========================
-// SMOOTH ACTIVE NAV LINK
-// ========================
-const sections = document.querySelectorAll('section[id]');
-const navLinks  = document.querySelectorAll('.nav-links a');
-
-window.addEventListener('scroll', () => {
-  let current = '';
-  sections.forEach(s => {
-    if (window.scrollY >= s.offsetTop - 120) current = s.getAttribute('id');
+/* ---------- Pointer effects: glow, tilt, magnetic buttons, cursor ---------- */
+if (mouse && !calm) {
+  $$('.glow').forEach(el => {
+    const tilt = el.classList.contains('spotlight') ? 1.5 : 6;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      el.style.setProperty('--mx', x + 'px'); el.style.setProperty('--my', y + 'px');
+      el.style.transform = `perspective(900px) rotateX(${(.5 - y / r.height) * tilt}deg) rotateY(${(x / r.width - .5) * tilt}deg)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
   });
-  navLinks.forEach(link => {
-    link.style.color      = '';
-    link.style.textShadow = '';
-    if (link.getAttribute('href') === '#' + current) {
-      link.style.color      = 'var(--accent)';
-      link.style.textShadow = '0 0 8px rgba(0,255,179,0.6)';
+  $$('.magnetic').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .25}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+
+  /* Cursor: exact dot, a ring that wraps links and opens on cards, and a short light trail */
+  const root = document.body, dot = $('#cursorDot'), ring = $('#cursorRing');
+  const trail = $('#cursorTrail'), ctx = trail.getContext('2d');
+  const RAMP = ['178,123,255', '0,212,255', '0,255,179'];
+  let x = 0, y = 0, press = 1, target = null, card = null, pts = [], raf = 0;
+  const now = { x: 0, y: 0, w: 34, h: 34, r: 17 };
+
+  const fit = () => { trail.width = innerWidth; trail.height = innerHeight; };
+  fit(); addEventListener('resize', fit);
+
+  function goal() {
+    if (target && target.isConnected) {
+      const r = target.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + 16, h: r.height + 10, r: 8 };
     }
+    const d = card ? 64 : 34;
+    return { x, y, w: d, h: d, r: d / 2 };
+  }
+  function frame(t) {
+    const g = goal();
+    let gap = 0;
+    for (const k in now) { now[k] += (g[k] - now[k]) * .24; gap += Math.abs(g[k] - now[k]); }
+    ring.style.width = now.w + 'px'; ring.style.height = now.h + 'px'; ring.style.borderRadius = now.r + 'px';
+    ring.style.transform = `translate(${now.x - now.w / 2}px,${now.y - now.h / 2}px) scale(${press})`;
+
+    pts = pts.filter(p => t - p.t < 260);
+    ctx.clearRect(0, 0, trail.width, trail.height);
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const life = Math.max(0, 1 - (t - pts[i].t) / 260);
+      ctx.strokeStyle = `rgba(${RAMP[Math.min(2, Math.floor(life * 3))]},${life * .75})`;
+      ctx.lineWidth = life * 5;
+      ctx.beginPath(); ctx.moveTo(pts[i - 1].x, pts[i - 1].y); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+    }
+    raf = gap > .3 || pts.length || target ? requestAnimationFrame(frame) : 0;
+  }
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const look = el => {
+    card = el && el.closest('.project-card');
+    target = el && !card ? el.closest('a,button') : null;
+    root.classList.toggle('on-card', !!card);
+    root.classList.toggle('on-link', !!target);
+  };
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY;
+    if (!root.classList.contains('live')) { now.x = x; now.y = y; root.classList.add('live'); }
+    dot.style.translate = `${x}px ${y}px`;
+    pts.push({ x, y, t: performance.now() });
+    look(e.target); wake();
   });
-});
+  addEventListener('scroll', () => { look(document.elementFromPoint(x, y)); wake(); }, { passive: true });
+  addEventListener('pointerdown', () => { press = .8; wake(); });
+  addEventListener('pointerup', () => { press = 1; wake(); });
+  document.addEventListener('pointerleave', () => root.classList.remove('live'));
+}
