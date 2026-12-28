@@ -26,7 +26,7 @@ const isDark = () => root.dataset.theme === 'dark';
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const PAL = {
     dark: { G: [0, 255, 179], C: [0, 212, 255], V: [255, 150, 190], fill: 'rgba(3,3,12,.72)', a0: .22, a1: .6 },
-    light: { G: [0, 158, 112], C: [0, 130, 190], V: [214, 90, 160], fill: 'rgba(246,248,252,.72)', a0: .3, a1: .6 },
+    light: { G: [74, 34, 232], C: [0, 140, 235], V: [235, 40, 160], fill: 'rgba(247,244,255,.5)', a0: .42, a1: .5 },
   };
   let pal = PAL.dark, ramp = [];
   const colour = t => (t < .5 ? mix(pal.V, pal.C, t * 2) : mix(pal.C, pal.G, (t - .5) * 2)).join(',');
@@ -42,7 +42,7 @@ const isDark = () => root.dataset.theme === 'dark';
   function draw(ms) {
     const t = ms * .00032;
     ctx.clearRect(0, 0, w, h);
-    px += (tx - px) * .35; heat += (target - heat) * .1;
+    px += (tx - px) * .08; heat += (target - heat) * .05;
     const top = h * .5, step = Math.max(8, w / 130), narrow = w < 768;
     for (let b = 0; b < BANDS; b++) {
       const k = b / (BANDS - 1);
@@ -175,49 +175,89 @@ if (mouse && !calm) {
   }, { passive: true }));
 }
 
-/* ---------- Cursor ring: follows the dot with a light glide ---------- */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  const root = document.body, ring = document.createElement('div');
-  ring.className = 'cursor-ring'; ring.setAttribute('aria-hidden', 'true'); ring.innerHTML = '<i>Open</i>';
-  root.append(ring);
-  const box = ring.firstChild, GLIDE = 40; // ms of lag, higher is heavier
-  let x = 0, y = 0, last = 0, raf = 0, card = null, target = null;
-  const now = { x: 0, y: 0, w: 30, h: 30, r: 15 };
-  function goal() { // wrap a link or button, otherwise circle the dot
+/* ---------- Pointer effects: tilt, magnetic buttons, cursor ---------- */
+if (mouse && !calm) {
+  $$('.glow').forEach(el => {
+    const tilt = el.classList.contains('spotlight') ? 1.5 : 6;
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      el.style.transform = `perspective(900px) rotateX(${(.5 - y / r.height) * tilt}deg) rotateY(${(x / r.width - .5) * tilt}deg)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+  $$('.btn-primary,.btn-ghost,.contact-mail').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.translate = `${(e.clientX - r.left - r.width / 2) * .18}px ${(e.clientY - r.top - r.height / 2) * .25}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+
+  /* Cursor: exact dot, a ring that wraps links and opens on cards, and a short light trail */
+  const page = document.body, make = (tag, cls, html = '') => {
+    const el = document.createElement(tag);
+    el.className = cls; el.innerHTML = html; el.setAttribute('aria-hidden', 'true');
+    return page.appendChild(el);
+  };
+  const trail = make('canvas', 'cursor-trail'), ring = make('div', 'cursor-ring', '<span>Open</span>'), dot = make('div', 'cursor-dot');
+  const ctx = trail.getContext('2d');
+  const RAMPS = { dark: ['178,123,255', '0,212,255', '0,255,179'], light: ['255,90,150', '226,30,160', '74,34,232'] };
+  const GLIDE = 48; // ms of lag, higher is heavier
+  let x = 0, y = 0, press = 1, target = null, card = null, pts = [], raf = 0, last = 0;
+  const now = { x: 0, y: 0, w: 34, h: 34, r: 17 };
+
+  const fit = () => {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    trail.width = innerWidth * d; trail.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineCap = 'round';
+  };
+  fit(); addEventListener('resize', fit);
+
+  function goal() {
     if (target && target.isConnected) {
       const r = target.getBoundingClientRect(), h = r.height + 10;
-      const round = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0;
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + 16, h, r: Math.min(h / 2, Math.max(8, round + 5)) };
+      const round = getComputedStyle(target).borderTopLeftRadius === '50%';
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: round ? h : r.width + 16, h, r: round ? h / 2 : 8 };
     }
-    const d = card ? 56 : 30;
+    const d = card ? 64 : 34;
     return { x, y, w: d, h: d, r: d / 2 };
   }
-  const place = () => {
-    ring.style.transform = `translate3d(${now.x}px,${now.y}px,0) translate(-50%,-50%)`;
-    ring.style.width = now.w + 'px'; ring.style.height = now.h + 'px'; box.style.borderRadius = now.r + 'px';
-  };
   function frame(t) {
-    const k = 1 - Math.exp(-Math.min(50, t - last) / GLIDE), g = goal(); last = t;
+    const g = goal(), k = 1 - Math.exp(-Math.min(50, Math.max(1, t - last)) / GLIDE);
     let gap = 0;
+    last = t;
     for (const i in now) { now[i] += (g[i] - now[i]) * k; gap += Math.abs(g[i] - now[i]); }
-    if (gap < .3) Object.assign(now, g);
-    place();
-    raf = gap >= .3 || target ? requestAnimationFrame(frame) : 0;
+    ring.style.width = now.w + 'px'; ring.style.height = now.h + 'px'; ring.style.borderRadius = now.r + 'px';
+    ring.style.transform = `translate(${now.x - now.w / 2}px,${now.y - now.h / 2}px) scale(${press})`;
+
+    pts = pts.filter(p => t - p.t < 260);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const ramp = RAMPS[root.dataset.theme] || RAMPS.dark;
+    for (let i = 1; i < pts.length; i++) {
+      const life = Math.min(1, Math.max(0, 1 - (t - pts[i].t) / 260));
+      ctx.strokeStyle = `rgba(${ramp[Math.min(2, Math.floor(life * 3))]},${life * .75})`;
+      ctx.lineWidth = life * 5;
+      ctx.beginPath(); ctx.moveTo(pts[i - 1].x, pts[i - 1].y); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+    }
+    raf = gap > .3 || pts.length || target ? requestAnimationFrame(frame) : 0;
   }
   const wake = () => { if (!raf) { last = performance.now() - 8; raf = requestAnimationFrame(frame); } };
   const look = el => {
-    card = el && el.closest && el.closest('.project-card');
-    root.classList.toggle('on-card', !!card);
-    target = !card && el && el.closest ? el.closest('a,button') : null;
-    root.classList.toggle('on-link', !!target);
-    wake();
+    card = el && el.closest('.project-card');
+    target = el && !card ? el.closest('a,button') : null;
+    page.classList.toggle('on-card', !!card);
+    page.classList.toggle('on-link', !!target);
   };
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
     x = e.clientX; y = e.clientY;
-    if (!root.classList.contains('live')) { now.x = x; now.y = y; place(); root.classList.add('live'); }
-    look(e.target);
+    if (!page.classList.contains('live')) { now.x = x; now.y = y; pts = []; page.classList.add('live'); }
+    dot.style.translate = `${x}px ${y}px`;
+    pts.push({ x, y, t: performance.now() });
+    look(e.target); wake();
   }, { passive: true });
-  addEventListener('scroll', () => { if (root.classList.contains('live')) look(document.elementFromPoint(x, y)); }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { root.classList.remove('live'); target = null; });
+  addEventListener('scroll', () => { if (page.classList.contains('live')) { look(document.elementFromPoint(x, y)); wake(); } }, { passive: true });
+  addEventListener('pointerdown', () => { press = .8; wake(); });
+  addEventListener('pointerup', () => { press = 1; wake(); });
+  document.documentElement.addEventListener('pointerleave', () => { page.classList.remove('live'); target = null; });
 }
