@@ -4,35 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mohid Arshad | Data Science, Machine Learning, Computer Vision</title>
-  <meta name="description" content="Mohid Arshad is a senior-year BS Data Science student at NUST, Islamabad, working in deep learning, computer vision and data engineering.">
+  <meta name="description" content="Mohid Arshad is a senior-year BS Data Science student at NUST, Islamabad, working in Deep Learning, Computer Vision and Data Engineering.">
   <meta name="author" content="Mohid Arshad">
   <meta name="theme-color" content="#03030c">
   <link rel="canonical" href="https://akamohid.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://akamohid.github.io/">
   <meta property="og:title" content="Mohid Arshad | Data Science, Machine Learning, Computer Vision">
-  <meta property="og:description" content="Mohid Arshad is a senior-year BS Data Science student at NUST, Islamabad, working in deep learning, computer vision and data engineering.">
+  <meta property="og:description" content="Mohid Arshad is a senior-year BS Data Science student at NUST, Islamabad, working in Deep Learning, Computer Vision and Data Engineering.">
   <meta property="og:image" content="https://akamohid.github.io/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2303030c'/%3E%3Cpath d='M12 46V18l20 18 20-18v28' fill='none' stroke='%2300FFB3' stroke-width='6'/%3E%3C/svg%3E">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mohid Arshad","url":"https://akamohid.github.io/","email":"mailto:akamohid@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Islamabad","addressCountry":"PK"},"affiliation":{"@type":"CollegeOrUniversity","name":"National University of Sciences and Technology (NUST)"},"knowsAbout":["Machine Learning","Computer Vision","Deep Learning","Data Engineering"],"sameAs":["https://github.com/akamohid","https://www.linkedin.com/in/akamohid"]}</script>
-  <script>document.documentElement.classList.add('js')</script>
+  <script>(d=>{d.classList.add('js');let t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'||t==='dark'?t:'dark'})(document.documentElement)</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="progress" id="progress" aria-hidden="true"></div>
-  <canvas class="cursor-trail" id="cursorTrail" aria-hidden="true"></canvas>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"><span>Open</span></div>
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
   <header id="navbar">
     <nav class="nav-inner" aria-label="Main">
       <a class="nav-logo" href="#hero" aria-label="Back to top">MA</a>
       <ul class="nav-links"><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#experience">Experience</a></li><li><a href="#skills">Skills</a></li><li><a href="#contact">Contact</a></li></ul>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
     </nav>
     <div class="mobile-menu" id="mobileMenu"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div>
@@ -44,10 +42,10 @@
       <div class="container hero-content">
         <p class="hero-tag">Senior year, BS Data Science at NUST</p>
         <h1 class="hero-name" data-text="Mohid Arshad">Mohid <span>Arshad</span></h1>
-        <p class="hero-sub">I build systems in <span class="rotating-text" id="rotatingText">deep learning</span></p>
+        <p class="hero-sub">I build systems in <span class="rotating-text" id="rotatingText">Deep Learning</span></p>
         <div class="hero-btns">
-          <a href="#projects" class="btn-primary magnetic">View projects</a>
-          <a href="mailto:akamohid@gmail.com" class="btn-ghost magnetic">Email me</a>
+          <a href="#projects" class="btn-primary">View projects</a>
+          <a href="mailto:akamohid@gmail.com" class="btn-ghost">Email me</a>
         </div>
       </div>
     </section>
@@ -58,15 +56,14 @@
       <div class="container about-grid">
         <div class="reveal">
           <h2 class="section-title">Who I am</h2>
-          <p class="about-text">I'm a senior-year BS Data Science student at SEECS, NUST in Islamabad. My work sits between deep learning, computer vision and data engineering: I like training the model and building the pipeline that feeds it.</p>
-          <p class="about-text">Right now I'm working on my Final Year Project, which uses multimodal deep learning to monitor stress in a forest canopy from hyperspectral images. Outside class, I serve as Vice President, Operations and Resources at Google Developer Groups on Campus NUST.</p>
-          <p class="about-text">Research interests: computer vision, large language models, affective computing, business intelligence and big data.</p>
+          <p class="about-text">I'm a senior-year BS Data Science student at SEECS, NUST in Islamabad. My work sits between Deep Learning, Computer Vision and Data Engineering: I like training the model and building the pipeline that feeds it.</p>
+          <p class="about-text">Right now I'm working on my Final Year Project, which uses Multimodal Deep Learning to monitor stress in a forest canopy from hyperspectral images. Outside class, I serve as Vice President, Operations and Resources at Google Developer Groups on Campus NUST.</p>
+          <p class="about-text">Research interests: Computer Vision, Large Language Models, Affective Computing, Business Intelligence and Big Data.</p>
         </div>
         <dl class="about-card glow reveal">
           <div><dt>Degree</dt><dd>BS Data Science, 2023 - 2027</dd></div>
           <div><dt>University</dt><dd>SEECS, NUST</dd></div>
           <div><dt>Based in</dt><dd>Islamabad, Pakistan</dd></div>
-          <div><dt>Building now</dt><dd><a href="https://akamohid.github.io/CanopyPulse/" target="_blank" rel="noopener">Final Year Project, live dashboard</a></dd></div>
           <div><dt>Leading</dt><dd>Operations and Resources, GDG on Campus NUST</dd></div>
           <div><dt>Open to</dt><dd>Jobs and research collaborations</dd></div>
         </dl>
@@ -83,8 +80,8 @@
             <p>Two 25-band cameras watch an oak canopy at the BIFoR FACE forest experiment. The pipeline turns their images into vegetation indices, combines them with weather and soil data, and forecasts them with LSTM and fusion models.</p>
             <div class="project-tech"><span>PyTorch</span><span>LSTM</span><span>OpenCV</span><span>React</span><span>D3.js</span></div>
             <div class="hero-btns">
-              <a href="https://akamohid.github.io/CanopyPulse/" target="_blank" rel="noopener" class="btn-primary magnetic">Open live dashboard</a>
-              <a href="https://github.com/akamohid/CanopyPulse" target="_blank" rel="noopener" class="btn-ghost magnetic">View code</a>
+              <a href="https://akamohid.github.io/CanopyPulse/" target="_blank" rel="noopener" class="btn-primary">Open live dashboard</a>
+              <a href="https://github.com/akamohid/CanopyPulse" target="_blank" rel="noopener" class="btn-ghost">View code</a>
             </div>
           </div>
           <ul class="spot-stats">
@@ -130,7 +127,7 @@
         <article class="project-card glow reveal" data-cat="featured llm">
           <p class="project-cat">LLM</p>
           <h3>Talash: LLM Recruitment Agent</h3>
-          <p class="project-desc">Scores resumes from 0 to 100 by section with a large language model, then checks listed publications against CrossRef and PubMed.</p>
+          <p class="project-desc">Scores resumes from 0 to 100 by section with a Large Language Model, then checks listed publications against CrossRef and PubMed.</p>
           <div class="project-stats"><span>0 to 100 scoring</span><span>2 verification APIs</span></div>
           <div class="project-tech"><span>FastAPI</span><span>React</span><span>SQLAlchemy</span><span>Gemini 2.0 Flash</span></div>
           <a href="https://github.com/tmehmoodbsds23seecs/talash-llm-recruitment" target="_blank" rel="noopener" class="project-link" aria-label="Talash: LLM Recruitment Agent: open on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -184,7 +181,7 @@
         <article class="project-card glow reveal hidden" data-cat="data">
           <p class="project-cat">Business Intelligence</p>
           <h3>F1 Championship Analytics</h3>
-          <p class="project-desc">Seventy years of Formula 1 in a 3-page Power BI dashboard built on a star schema.</p>
+          <p class="project-desc">Seventy years of Formula 1 in a 3-page Power BI dashboard built on a Star Schema.</p>
           <div class="project-stats"><span>600,000+ laps</span></div>
           <div class="project-tech"><span>Power BI</span><span>DAX</span><span>Star Schema</span><span>Pandas</span></div>
           <a href="https://github.com/akamohid/F1" target="_blank" rel="noopener" class="project-link" aria-label="F1 Championship Analytics: open on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -207,7 +204,7 @@
         <article class="project-card glow reveal hidden" data-cat="systems">
           <p class="project-cat">Optimization</p>
           <h3>AI Nonogram Puzzle Solver</h3>
-          <p class="project-desc">Solves nonograms of any size with simulated annealing, adjustable cooling and random restarts.</p>
+          <p class="project-desc">Solves nonograms of any size with Simulated Annealing, adjustable cooling and random restarts.</p>
           <div class="project-tech"><span>Python</span><span>Simulated Annealing</span></div>
           <a href="https://github.com/akamohid/AI-NONOGRAM-PUZZLE-SOLVER" target="_blank" rel="noopener" class="project-link" aria-label="AI Nonogram Puzzle Solver: open on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
         </article>
@@ -238,7 +235,7 @@
             <span class="timeline-dot" aria-hidden="true"></span>
             <p class="timeline-date">Jul 2026 - Sep 2026</p>
             <h3>IT Intern</h3>
-            <p class="timeline-org">Pakistan Ordnance Factories (POF), Wah Cantt</p>
+            <p class="timeline-org"><a href="https://pof.gov.pk" target="_blank" rel="noopener">Pakistan Ordnance Factories (POF), Wah Cantt <span aria-hidden="true">↗</span></a></p>
             <p class="timeline-desc">Worked on a BI interface and deployed a Flask API on Microsoft Azure.</p>
             <div class="tags"><span>Oracle</span><span>Azure</span><span>Flask</span></div>
           </li>
@@ -288,7 +285,7 @@
             <span class="timeline-dot" aria-hidden="true"></span>
             <p class="timeline-date">Sep 2025</p>
             <h3>Admin Coordination Director</h3>
-            <p class="timeline-org">SEECS Orientation 2025, NUST</p>
+            <p class="timeline-org"><a href="https://orientation.nust.edu.pk/" target="_blank" rel="noopener">SEECS Orientation 2025, NUST <span aria-hidden="true">↗</span></a></p>
             <p class="timeline-desc">Managed scheduling, student onboarding and coordination of design, logistics and outreach teams.</p>
             <div class="tags"><span>Coordination</span></div>
           </li>
@@ -339,7 +336,7 @@
       <div class="container">
         <h2 class="section-title">Let's build something</h2>
         <p class="contact-sub">Open to jobs, research collaborations and interesting projects.</p>
-        <a class="contact-mail magnetic" href="mailto:akamohid@gmail.com">akamohid@gmail.com</a>
+        <a class="contact-mail" href="mailto:akamohid@gmail.com">akamohid@gmail.com</a>
         <div class="contact-links">
           <a href="https://www.linkedin.com/in/akamohid" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://github.com/akamohid" target="_blank" rel="noopener">GitHub</a>
@@ -350,6 +347,6 @@
   </main>
 
   <footer><p>Mohid Arshad, Islamabad</p></footer>
-  <script src="script.js"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
